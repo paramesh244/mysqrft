@@ -1,40 +1,56 @@
-// import React from 'react'
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 import L from 'leaflet'
+import type { Listing } from '../../data/mockListings'
 
-// Fix for default marker icon
-// In a real app, we would import these assets properly or use a custom icon component
-// For now, we'll try to use the CDN or base64 if possible, or just rely on CSS if the assets are missing.
-// Actually, with Vite, we might need to handle assets differently.
-// Let's use a custom divIcon for better styling anyway.
+// Approximate coordinates per city so markers spread across the map.
+const CITY_COORDS: Record<string, [number, number]> = {
+    Bangalore: [12.9716, 77.5946],
+    Mumbai: [19.076, 72.8777],
+    Chennai: [13.0827, 80.2707],
+    Hyderabad: [17.385, 78.4867],
+    Pune: [18.5204, 73.8567],
+}
 
-const customIcon = L.divIcon({
+const amberIcon = L.divIcon({
     className: 'custom-marker',
-    html: `<div class="w-8 h-8 bg-brand-primary rounded-full border-4 border-white shadow-lg flex items-center justify-center">
-          <div class="w-2 h-2 bg-white rounded-full"></div>
-         </div>`,
-    iconSize: [32, 32],
-    iconAnchor: [16, 32],
-    popupAnchor: [0, -32]
+    html: `<div style="width:28px;height:28px;border-radius:9999px;background:#F2C879;border:3px solid #14171C;box-shadow:0 0 16px rgba(242,200,121,0.6);display:flex;align-items:center;justify-content:center">
+             <div style="width:7px;height:7px;border-radius:9999px;background:#14171C"></div>
+           </div>`,
+    iconSize: [28, 28],
+    iconAnchor: [14, 28],
+    popupAnchor: [0, -28],
 })
 
-const MapView = ({ listings: _listings }: { listings?: any[] }) => {
+const cityOf = (l: Listing) => l.address.split(',').pop()?.trim() ?? 'Bangalore'
+
+const MapView = ({ listings = [] }: { listings?: Listing[] }) => {
+    const center: [number, number] = listings.length
+        ? CITY_COORDS[cityOf(listings[0])] ?? CITY_COORDS.Bangalore
+        : CITY_COORDS.Bangalore
+
     return (
-        <div className="h-full w-full rounded-2xl overflow-hidden shadow-soft border border-slate-200">
-            <MapContainer center={[34.0522, -118.2437]} zoom={12} scrollWheelZoom={false} className="h-full w-full">
+        <div className="h-full w-full overflow-hidden rounded-2xl border border-hairline">
+            <MapContainer center={center} zoom={11} scrollWheelZoom={false} className="h-full w-full">
                 <TileLayer
-                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-                    url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+                    url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
                 />
-                <Marker position={[34.0522, -118.2437]} icon={customIcon}>
-                    <Popup>
-                        <div className="p-2">
-                            <h3 className="font-bold">Los Angeles</h3>
-                            <p>Center point</p>
-                        </div>
-                    </Popup>
-                </Marker>
+                {listings.map((l, i) => {
+                    const base = CITY_COORDS[cityOf(l)] ?? CITY_COORDS.Bangalore
+                    // jitter so multiple homes in one city don't stack
+                    const pos: [number, number] = [base[0] + (i % 5) * 0.012, base[1] + (i % 3) * 0.014]
+                    return (
+                        <Marker key={l.id} position={pos} icon={amberIcon}>
+                            <Popup>
+                                <div className="text-sm">
+                                    <strong>{l.title}</strong>
+                                    <div>{l.price}</div>
+                                </div>
+                            </Popup>
+                        </Marker>
+                    )
+                })}
             </MapContainer>
         </div>
     )

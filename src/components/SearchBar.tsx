@@ -1,48 +1,101 @@
 import { useState } from 'react'
-import { MapPin, SlidersHorizontal } from 'lucide-react'
-import { Button } from './design-system/Button'
+import { useNavigate } from 'react-router-dom'
+import { MapPin, Search, ChevronDown } from 'lucide-react'
 import { cn } from './design-system/Button'
 
+const TABS = [
+    { id: 'buy', label: 'Buy' },
+    { id: 'rent', label: 'Rent' },
+    { id: 'commercial', label: 'Commercial' },
+    { id: 'plot', label: 'Plot' },
+]
+
+const CITIES = ['Bangalore', 'Mumbai', 'Chennai', 'Hyderabad', 'Pune']
+
+/**
+ * Frosted-glass search bar. Composes a query string and routes to /listings,
+ * where the filters read the same params back.
+ */
 export const SearchBar = () => {
+    const navigate = useNavigate()
     const [activeTab, setActiveTab] = useState('buy')
+    const [city, setCity] = useState('Bangalore')
+    const [query, setQuery] = useState('')
+
+    const handleSearch = () => {
+        const params = new URLSearchParams()
+        params.set('city', city)
+        if (activeTab === 'rent') params.set('type', 'rent')
+        else if (activeTab === 'buy') params.set('type', 'sale')
+        else if (activeTab === 'commercial') params.set('propertyType', 'Commercial')
+        else if (activeTab === 'plot') params.set('propertyType', 'Plot')
+        if (query.trim()) params.set('q', query.trim())
+        navigate(`/listings?${params.toString()}`)
+    }
 
     return (
-        <div className="w-full max-w-4xl mx-auto animate-in fade-in slide-in-from-bottom-8 duration-700 delay-150">
-            <div className="flex gap-2 mb-4">
-                {['buy', 'rent', 'sold'].map((tab) => (
-                    <button
-                        key={tab}
-                        onClick={() => setActiveTab(tab)}
-                        className={cn(
-                            "px-6 py-2 rounded-full text-sm font-medium transition-all",
-                            activeTab === tab
-                                ? "bg-slate-900 text-white shadow-lg scale-105"
-                                : "bg-white/40 text-slate-700 hover:bg-white/60 hover:text-slate-900 backdrop-blur-sm"
-                        )}
-                    >
-                        {tab.charAt(0).toUpperCase() + tab.slice(1)}
-                    </button>
-                ))}
+        <div className="w-full min-w-0 max-w-4xl">
+            {/* Transaction tabs */}
+            <div className="mb-4 flex max-w-full justify-start overflow-x-auto hide-scrollbar md:justify-start">
+                <div className="glass inline-flex shrink-0 rounded-full p-1">
+                    {TABS.map((tab) => (
+                        <button
+                            key={tab.id}
+                            onClick={() => setActiveTab(tab.id)}
+                            className={cn(
+                                'shrink-0 rounded-full px-4 py-2 text-[13px] font-medium tracking-wide transition-all duration-300 md:px-5',
+                                activeTab === tab.id
+                                    ? 'bg-amber text-ink shadow-[0_0_24px_-8px_rgba(242,200,121,0.6)]'
+                                    : 'text-muted hover:text-linen'
+                            )}
+                        >
+                            {tab.label}
+                        </button>
+                    ))}
+                </div>
             </div>
 
-            <div className="glass-panel p-3 rounded-2xl flex flex-col md:flex-row gap-3 shadow-deep">
-                <div className="flex-1 relative group">
-                    <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5 group-focus-within:text-brand-primary transition-colors" />
+            {/* Glass search box */}
+            <div className="glass-strong flex flex-col gap-2 rounded-2xl p-2 shadow-glass md:flex-row md:items-center md:rounded-full md:pl-3">
+                {/* City */}
+                <div className="relative shrink-0 border-b border-hairline md:w-44 md:border-b-0 md:border-r">
+                    <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-amber" />
+                    <select
+                        value={city}
+                        onChange={(e) => setCity(e.target.value)}
+                        aria-label="City"
+                        className="h-14 w-full cursor-pointer appearance-none bg-transparent pl-10 pr-8 text-sm font-medium text-linen outline-none"
+                    >
+                        {CITIES.map((c) => (
+                            <option key={c} value={c} className="bg-surface text-linen">
+                                {c}
+                            </option>
+                        ))}
+                    </select>
+                    <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" />
+                </div>
+
+                {/* Query */}
+                <div className="relative min-w-0 flex-1">
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" />
                     <input
                         type="text"
-                        placeholder="Search by city, neighborhood, or address..."
-                        className="w-full h-14 pl-12 pr-4 rounded-xl bg-white/60 border border-transparent focus:bg-white focus:border-brand-primary/20 focus:ring-4 focus:ring-brand-primary/10 transition-all outline-none placeholder:text-slate-500 text-slate-900 text-lg"
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                        onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+                        placeholder="Locality, project, or landmark"
+                        className="h-14 w-full bg-transparent pl-10 pr-4 text-sm text-linen placeholder:text-faint outline-none"
                     />
                 </div>
-                <div className="flex gap-3">
-                    <Button variant="outline" className="h-14 px-6 bg-white/60 border-transparent hover:bg-white text-slate-700">
-                        <SlidersHorizontal className="w-5 h-5" />
-                        <span className="ml-2 hidden md:inline">Filters</span>
-                    </Button>
-                    <Button size="lg" className="h-14 px-8 bg-brand-primary hover:bg-blue-600 text-white shadow-lg shadow-blue-500/30 text-lg font-medium">
-                        Search
-                    </Button>
-                </div>
+
+                {/* Submit */}
+                <button
+                    onClick={handleSearch}
+                    className="flex h-14 shrink-0 items-center justify-center gap-2 rounded-xl bg-amber px-8 text-sm font-semibold tracking-wide text-ink transition-all duration-300 hover:bg-amber-deep active:scale-[0.98] md:rounded-full"
+                >
+                    <Search className="h-4 w-4" />
+                    Search
+                </button>
             </div>
         </div>
     )

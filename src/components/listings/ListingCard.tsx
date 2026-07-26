@@ -1,126 +1,108 @@
-import React, { useRef } from 'react'
-import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
-import { Heart, Bed, Bath, Square, MapPin } from 'lucide-react'
-import { Button } from '../design-system/Button'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { motion, useReducedMotion } from 'framer-motion'
+import { Heart, Bed, Bath, Square, ArrowUpRight } from 'lucide-react'
+import { cn } from '../design-system/Button'
+import type { Listing } from '../../data/mockListings'
 
-export interface Listing {
-    id: string
-    title: string
-    price: string
-    address: string
-    beds: number
-    baths: number
-    sqft: number
-    image: string
-    isNew?: boolean
-    type: 'sale' | 'rent'
-}
+// Single source of truth lives in src/data/mockListings.ts.
+// Re-exported here for the many components that import it from the card.
+export type { Listing }
+
+// The card only renders a subset of a listing — this view-model lets both
+// full listings and lightweight home/profile mocks satisfy the prop.
+export type ListingCardData = Pick<
+    Listing,
+    'id' | 'title' | 'price' | 'address' | 'beds' | 'baths' | 'sqft' | 'image' | 'isNew' | 'type'
+>
 
 interface ListingProps {
-    listing: Listing
+    listing: ListingCardData
 }
 
 export const ListingCard = ({ listing }: ListingProps) => {
-    const ref = useRef<HTMLDivElement>(null)
+    const [isSaved, setIsSaved] = useState(false)
+    const reduce = useReducedMotion()
 
-    // Tilt effect
-    const x = useMotionValue(0)
-    const y = useMotionValue(0)
-
-    const mouseXSpring = useSpring(x, { stiffness: 300, damping: 30 })
-    const mouseYSpring = useSpring(y, { stiffness: 300, damping: 30 })
-
-    const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ["5deg", "-5deg"])
-    const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ["-5deg", "5deg"])
-
-    const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-        if (!ref.current) return
-        const rect = ref.current.getBoundingClientRect()
-        const width = rect.width
-        const height = rect.height
-        const mouseX = e.clientX - rect.left
-        const mouseY = e.clientY - rect.top
-        const xPct = mouseX / width - 0.5
-        const yPct = mouseY / height - 0.5
-        x.set(xPct)
-        y.set(yPct)
-    }
-
-    const handleMouseLeave = () => {
-        x.set(0)
-        y.set(0)
+    const handleSave = (e: React.MouseEvent) => {
+        e.preventDefault()
+        e.stopPropagation()
+        setIsSaved((s) => !s)
     }
 
     return (
         <motion.div
-            ref={ref}
-            onMouseMove={handleMouseMove}
-            onMouseLeave={handleMouseLeave}
-            style={{
-                rotateX,
-                rotateY,
-                transformStyle: "preserve-3d",
-            }}
-            className="group relative bg-white rounded-2xl overflow-hidden shadow-soft hover:shadow-deep transition-all duration-300 h-full flex flex-col"
+            whileHover={reduce ? undefined : { y: -6 }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            className="group relative h-full"
         >
-            {/* Image */}
-            <div className="relative h-64 overflow-hidden shrink-0">
-                <img
-                    src={listing.image}
-                    alt={listing.title}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-80" />
+            <Link
+                to={`/listing/${listing.id}`}
+                className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-hairline bg-raised transition-all duration-500 group-hover:border-amber/30 group-hover:shadow-glow"
+            >
+                {/* Image */}
+                <div className="relative aspect-[4/3] overflow-hidden">
+                    <img
+                        src={listing.image}
+                        alt={listing.title}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-105"
+                    />
+                    {/* Cool dusk wash that warms on hover — "the lights come on" */}
+                    <div className="absolute inset-0 bg-linear-to-t from-ink/85 via-ink/10 to-transparent" />
+                    <div className="absolute inset-0 bg-linear-to-t from-amber/25 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
 
-                <div className="absolute top-4 left-4 flex gap-2">
-                    {listing.isNew && (
-                        <span className="bg-brand-primary/90 backdrop-blur-sm text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg">
-                            NEW
+                    {/* Badges */}
+                    <div className="absolute left-4 top-4 flex gap-2">
+                        {listing.isNew && (
+                            <span className="rounded-full bg-amber px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink">
+                                New
+                            </span>
+                        )}
+                        <span className="glass rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-linen">
+                            For {listing.type === 'sale' ? 'sale' : 'rent'}
                         </span>
-                    )}
-                    <span className="bg-white/90 backdrop-blur-sm text-slate-900 text-xs font-bold px-3 py-1 rounded-full shadow-lg uppercase">
-                        For {listing.type}
-                    </span>
-                </div>
-
-                <button className="absolute top-4 right-4 p-2 bg-white/20 backdrop-blur-md rounded-full text-white hover:bg-white hover:text-red-500 transition-colors shadow-lg">
-                    <Heart className="w-5 h-5" />
-                </button>
-
-                <div className="absolute bottom-4 left-4 text-white translate-z-10">
-                    <p className="text-2xl font-bold font-display tracking-tight">{listing.price}</p>
-                    <div className="flex items-center gap-1 text-sm font-medium opacity-90 mt-1">
-                        <MapPin className="w-3 h-3" />
-                        {listing.address}
                     </div>
-                </div>
-            </div>
 
-            {/* Content */}
-            <div className="p-5 flex flex-col flex-1 bg-white">
-                <h3 className="text-lg font-semibold text-slate-900 mb-3 truncate">{listing.title}</h3>
+                    {/* Save */}
+                    <button
+                        onClick={handleSave}
+                        aria-label={isSaved ? 'Remove from saved' : 'Save home'}
+                        className={cn(
+                            'absolute right-4 top-4 rounded-full p-2.5 backdrop-blur-md transition-all',
+                            isSaved
+                                ? 'bg-amber text-ink'
+                                : 'bg-ink/40 text-linen hover:bg-ink/70'
+                        )}
+                    >
+                        <Heart className={cn('h-4 w-4', isSaved && 'fill-current')} />
+                    </button>
 
-                <div className="flex items-center justify-between text-slate-500 text-sm mb-6">
-                    <div className="flex items-center gap-1.5 bg-slate-50 px-2 py-1 rounded-lg">
-                        <Bed className="w-4 h-4 text-brand-primary" />
-                        <span className="font-medium">{listing.beds}</span> <span className="text-xs">Beds</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 bg-slate-50 px-2 py-1 rounded-lg">
-                        <Bath className="w-4 h-4 text-brand-primary" />
-                        <span className="font-medium">{listing.baths}</span> <span className="text-xs">Baths</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 bg-slate-50 px-2 py-1 rounded-lg">
-                        <Square className="w-4 h-4 text-brand-primary" />
-                        <span className="font-medium">{listing.sqft}</span> <span className="text-xs">sqft</span>
+                    {/* Price over image */}
+                    <div className="absolute inset-x-4 bottom-4">
+                        <p className="font-display text-3xl leading-none text-linen">{listing.price}</p>
                     </div>
                 </div>
 
-                <div className="mt-auto">
-                    <Button variant="outline" className="w-full hover:bg-brand-primary hover:text-white hover:border-brand-primary transition-all">
-                        View Details
-                    </Button>
+                {/* Body */}
+                <div className="flex flex-1 flex-col p-5">
+                    <h3 className="font-display text-lg text-linen">{listing.title}</h3>
+                    <p className="mt-1 text-sm text-muted line-clamp-1">{listing.address}</p>
+
+                    <div className="mt-5 flex items-center gap-5 border-t border-hairline pt-4 text-sm text-muted">
+                        <span className="inline-flex items-center gap-1.5">
+                            <Bed className="h-4 w-4 text-amber/80" /> {listing.beds} bd
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                            <Bath className="h-4 w-4 text-amber/80" /> {listing.baths} ba
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                            <Square className="h-4 w-4 text-amber/80" /> {listing.sqft.toLocaleString('en-IN')} sqft
+                        </span>
+                        <ArrowUpRight className="ml-auto h-5 w-5 text-faint transition-all duration-300 group-hover:text-amber group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                    </div>
                 </div>
-            </div>
+            </Link>
         </motion.div>
     )
 }

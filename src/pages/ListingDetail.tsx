@@ -1,150 +1,152 @@
-// import React from 'react'
-import { useParams } from 'react-router-dom'
+import { useState } from 'react'
+import { useParams, Link } from 'react-router-dom'
 import { Button } from '../components/design-system/Button'
-import { MapPin, Bed, Bath, Square, Heart, Share2, Calendar, Check } from 'lucide-react'
+import { MapPin, Bed, Bath, Square, Heart, Share2, Check, ArrowLeft, Calendar } from 'lucide-react'
+import { FloorPlans } from '../components/listing-detail/FloorPlans'
+import { EMICalculator } from '../components/listing-detail/EMICalculator'
+import { Eyebrow } from '../components/design-system/Eyebrow'
+import { FormSuccess } from '../components/design-system/FormSuccess'
+import { cn } from '../components/design-system/Button'
+import { MOCK_LISTINGS, priceToNumber } from '../data/mockListings'
+
+const SpecChip = ({ icon: Icon, value, label }: { icon: typeof Bed; value: React.ReactNode; label: string }) => (
+    <div className="flex items-center gap-3">
+        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-amber/12 text-amber">
+            <Icon className="h-5 w-5" />
+        </div>
+        <div>
+            <span className="block font-display text-xl text-linen">{value}</span>
+            <span className="text-sm text-muted">{label}</span>
+        </div>
+    </div>
+)
 
 const ListingDetail = () => {
-    const { id: _id } = useParams()
-    // Mock data fetching based on ID
-    const listing = {
-        title: 'Modern Glass Villa',
-        price: '$2,500,000',
-        address: '123 Skyline Ave, Los Angeles, CA 90028',
-        description: 'Experience luxury living in this stunning modern glass villa featuring panoramic city views, an infinity pool, and state-of-the-art smart home integration. Designed by award-winning architects, this home seamlessly blends indoor and outdoor living.',
-        features: ['Infinity Pool', 'Home Gym', 'Smart Home System', 'Wine Cellar', 'Home Theater', 'Gourmet Kitchen', 'Rooftop Deck', '3 Car Garage'],
-        images: [
-            'https://images.unsplash.com/photo-1600596542815-2250657d2fc5?auto=format&fit=crop&w=1200&q=80',
-            'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80',
-            'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1200&q=80',
-            'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=80'
-        ]
-    }
+    const { id } = useParams()
+    const listing = MOCK_LISTINGS.find((l) => l.id === id) || MOCK_LISTINGS[0]
+    const [sent, setSent] = useState(false)
+
+    const images = listing.images || [listing.image, listing.image, listing.image, listing.image]
+    const features = listing.features || ['Feature 1', 'Feature 2', 'Feature 3']
+    const description = listing.description || 'No description available.'
 
     return (
-        <div className="container mx-auto px-4 py-8 animate-in fade-in duration-500">
+        <div className="mx-auto w-full max-w-7xl px-6 py-8 md:px-10">
+            <Link to="/listings" className="mb-6 inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-amber">
+                <ArrowLeft className="h-4 w-4" /> Back to homes
+            </Link>
+
             {/* Gallery */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8 h-[500px] rounded-2xl overflow-hidden">
-                <div className="md:col-span-2 h-full relative group cursor-pointer">
-                    <img src={listing.images[0]} alt="Main" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors" />
+            <div className="mb-10 grid h-[520px] grid-cols-1 grid-rows-1 gap-3 overflow-hidden rounded-2xl md:grid-cols-4 md:grid-rows-2">
+                <div className="group relative overflow-hidden md:col-span-2 md:row-span-2">
+                    <img src={images[0]} alt={listing.title} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                    <div className="absolute inset-0 bg-linear-to-t from-ink/40 to-transparent" />
                 </div>
-                <div className="md:col-span-1 flex flex-col gap-4 h-full">
-                    <div className="h-1/2 relative group cursor-pointer overflow-hidden">
-                        <img src={listing.images[1]} alt="Sub 1" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                {[images[1], images[2], images[3] || images[0]].map((src, i) => (
+                    <div key={i} className="group relative hidden overflow-hidden md:block">
+                        <img src={src} alt={`View ${i + 2}`} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                     </div>
-                    <div className="h-1/2 relative group cursor-pointer overflow-hidden">
-                        <img src={listing.images[2]} alt="Sub 2" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                    </div>
-                </div>
-                <div className="md:col-span-1 flex flex-col gap-4 h-full">
-                    <div className="h-1/2 relative group cursor-pointer overflow-hidden">
-                        <img src={listing.images[3]} alt="Sub 3" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                    </div>
-                    <div className="h-1/2 relative bg-slate-900 flex items-center justify-center cursor-pointer group overflow-hidden">
-                        <img src={listing.images[0]} alt="More" className="absolute inset-0 w-full h-full object-cover opacity-50 blur-sm group-hover:scale-110 transition-transform duration-700" />
-                        <span className="relative text-white font-bold text-xl z-10">+5 Photos</span>
-                    </div>
+                ))}
+                <div className="group relative hidden cursor-pointer items-center justify-center overflow-hidden md:flex">
+                    <img src={images[0]} alt="More" className="absolute inset-0 h-full w-full object-cover opacity-40 blur-[2px] transition-transform duration-700 group-hover:scale-110" />
+                    <div className="absolute inset-0 bg-ink/50" />
+                    <span className="relative z-10 font-display text-xl text-linen">+5 photos</span>
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
-                {/* Main Info */}
-                <div className="lg:col-span-2">
-                    <div className="flex items-start justify-between mb-6">
-                        <div>
-                            <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">{listing.title}</h1>
-                            <div className="flex items-center text-slate-500 text-lg">
-                                <MapPin className="w-5 h-5 mr-1 text-brand-primary" />
-                                {listing.address}
+            <div className="grid grid-cols-1 gap-12 lg:grid-cols-3">
+                {/* Main */}
+                <div className="space-y-14 lg:col-span-2">
+                    <div>
+                        <div className="mb-8 flex flex-wrap items-start justify-between gap-6">
+                            <div>
+                                <Eyebrow>{listing.propertyType} · {listing.possession}</Eyebrow>
+                                <h1 className="mt-3 font-display text-4xl leading-tight text-linen md:text-5xl">{listing.title}</h1>
+                                <div className="mt-3 flex items-center gap-2 text-muted">
+                                    <MapPin className="h-4 w-4 text-amber" />
+                                    {listing.address}
+                                </div>
+                            </div>
+                            <div className="text-right">
+                                <div className="font-display text-4xl text-amber">{listing.price}</div>
+                                <div className="mt-4 flex justify-end gap-2">
+                                    <Button variant="outline" size="sm"><Heart className="mr-2 h-4 w-4" /> Save</Button>
+                                    <Button variant="outline" size="sm"><Share2 className="mr-2 h-4 w-4" /> Share</Button>
+                                </div>
                             </div>
                         </div>
-                        <div className="text-right">
-                            <div className="text-3xl md:text-4xl font-bold text-brand-primary tracking-tight">{listing.price}</div>
-                            <div className="flex gap-2 mt-4 justify-end">
-                                <Button variant="outline" size="sm" className="rounded-full"><Heart className="w-4 h-4 mr-2" /> Save</Button>
-                                <Button variant="outline" size="sm" className="rounded-full"><Share2 className="w-4 h-4 mr-2" /> Share</Button>
-                            </div>
+
+                        <div className="flex flex-wrap gap-10 border-y border-hairline py-8">
+                            <SpecChip icon={Bed} value={listing.beds} label="Bedrooms" />
+                            <SpecChip icon={Bath} value={listing.baths} label="Bathrooms" />
+                            <SpecChip icon={Square} value={listing.sqft.toLocaleString('en-IN')} label="Square feet" />
                         </div>
                     </div>
 
-                    <div className="flex gap-8 border-y border-slate-100 py-8 mb-8">
-                        <div className="flex items-center gap-3">
-                            <div className="p-3 bg-blue-50 rounded-full text-brand-primary">
-                                <Bed className="w-6 h-6" />
-                            </div>
-                            <div>
-                                <span className="block font-bold text-xl text-slate-900">4</span>
-                                <span className="text-slate-500 text-sm">Bedrooms</span>
-                            </div>
-                        </div>
-                        <div className="flex items-center gap-3">
-                            <div className="p-3 bg-indigo-50 rounded-full text-brand-secondary">
-                                <Bath className="w-6 h-6" />
-                            </div>
-                            <div>
-                                <span className="block font-bold text-xl text-slate-900">3</span>
-                                <span className="text-slate-500 text-sm">Bathrooms</span>
-                            </div>
-                        </div>
-                        <div className="flex items-center gap-3">
-                            <div className="p-3 bg-violet-50 rounded-full text-brand-accent">
-                                <Square className="w-6 h-6" />
-                            </div>
-                            <div>
-                                <span className="block font-bold text-xl text-slate-900">3,200</span>
-                                <span className="text-slate-500 text-sm">Square Feet</span>
-                            </div>
-                        </div>
+                    <div>
+                        <h2 className="mb-4 font-display text-3xl text-linen">About this home</h2>
+                        <p className="text-lg leading-relaxed text-muted">{description}</p>
                     </div>
 
-                    <div className="mb-10">
-                        <h2 className="text-2xl font-bold mb-4">About this home</h2>
-                        <p className="text-slate-600 leading-relaxed text-lg">{listing.description}</p>
-                    </div>
-
-                    <div className="mb-10">
-                        <h2 className="text-2xl font-bold mb-6">Features & Amenities</h2>
-                        <div className="grid grid-cols-2 md:grid-cols-3 gap-y-4 gap-x-8">
-                            {listing.features.map(f => (
-                                <div key={f} className="flex items-center gap-3 text-slate-700">
-                                    <div className="w-5 h-5 rounded-full bg-green-100 text-green-600 flex items-center justify-center shrink-0">
-                                        <Check className="w-3 h-3" />
-                                    </div>
+                    <div>
+                        <h2 className="mb-6 font-display text-3xl text-linen">Features & amenities</h2>
+                        <div className="grid grid-cols-2 gap-x-8 gap-y-4 md:grid-cols-3">
+                            {features.map((f) => (
+                                <div key={f} className="flex items-center gap-3 text-linen">
+                                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber/15 text-amber">
+                                        <Check className="h-3 w-3" />
+                                    </span>
                                     {f}
                                 </div>
                             ))}
                         </div>
                     </div>
+
+                    <FloorPlans />
+                    <EMICalculator price={priceToNumber(listing.price)} />
                 </div>
 
-                {/* Sidebar / Contact */}
+                {/* Contact sidebar */}
                 <div className="lg:col-span-1">
-                    <div className="sticky top-24 bg-white p-6 rounded-2xl shadow-deep border border-slate-100">
-                        <div className="flex items-center gap-4 mb-6 pb-6 border-b border-slate-100">
-                            <div className="w-14 h-14 bg-slate-200 rounded-full overflow-hidden">
-                                <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=200&q=80" alt="Agent" className="w-full h-full object-cover" />
+                    <div className="sticky top-24 rounded-2xl border border-hairline bg-raised p-6">
+                        <div className="mb-6 flex items-center gap-4 border-b border-hairline pb-6">
+                            <div className="h-14 w-14 overflow-hidden rounded-full ring-2 ring-amber/30">
+                                <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=200&q=80" alt="Advisor" className="h-full w-full object-cover" />
                             </div>
                             <div>
-                                <h3 className="font-bold text-lg text-slate-900">Sarah Miller</h3>
-                                <p className="text-sm text-slate-500">Premier Agent</p>
+                                <h3 className="font-display text-lg text-linen">Sarah Miller</h3>
+                                <p className="text-sm text-muted">Your home advisor</p>
                             </div>
                         </div>
 
-                        <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
-                            <input type="text" placeholder="Name" className="w-full p-3 bg-slate-50 rounded-xl border border-slate-200 focus:bg-white focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20 outline-none transition-all" />
-                            <input type="email" placeholder="Email" className="w-full p-3 bg-slate-50 rounded-xl border border-slate-200 focus:bg-white focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20 outline-none transition-all" />
-                            <input type="tel" placeholder="Phone" className="w-full p-3 bg-slate-50 rounded-xl border border-slate-200 focus:bg-white focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20 outline-none transition-all" />
-                            <textarea placeholder="I am interested in this property..." className="w-full p-3 bg-slate-50 rounded-xl border border-slate-200 h-32 resize-none focus:bg-white focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20 outline-none transition-all" />
-                            <Button className="w-full text-lg h-12">Send Message</Button>
-                            <Button variant="outline" className="w-full h-12">
-                                <Calendar className="w-4 h-4 mr-2" /> Schedule Tour
-                            </Button>
-                        </form>
+                        {sent ? (
+                            <FormSuccess title="Message sent" message="Sarah will be in touch shortly to arrange your visit." />
+                        ) : (
+                            <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); setSent(true) }}>
+                                {(['Name', 'Email', 'Phone'] as const).map((ph) => (
+                                    <input
+                                        key={ph}
+                                        type={ph === 'Email' ? 'email' : ph === 'Phone' ? 'tel' : 'text'}
+                                        placeholder={ph}
+                                        required={ph !== 'Phone'}
+                                        className={inputCls}
+                                    />
+                                ))}
+                                <textarea placeholder="I'd love to see this home…" className={cn(inputCls, 'h-28 resize-none')} />
+                                <Button className="w-full">Send message</Button>
+                                <Button type="button" variant="outline" className="w-full" onClick={() => setSent(true)}>
+                                    <Calendar className="mr-2 h-4 w-4" /> Schedule a tour
+                                </Button>
+                            </form>
+                        )}
                     </div>
                 </div>
             </div>
         </div>
     )
 }
+
+const inputCls =
+    'w-full rounded-xl border border-hairline bg-white/3 p-3 text-sm text-linen placeholder:text-faint outline-none transition-colors focus:border-amber/60'
 
 export default ListingDetail

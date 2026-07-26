@@ -1,8 +1,26 @@
 import React, { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { User, Heart, Menu, X } from 'lucide-react'
-import { Button } from './design-system/Button'
-import { cn } from './design-system/Button'
+import { Heart, Menu, X, ArrowUpRight } from 'lucide-react'
+import { buttonVariants, buttonSizes, cn } from './design-system/Button'
+
+const NAV_LINKS = [
+    { to: '/listings', label: 'Buy' },
+    { to: '/listings?type=rent', label: 'Rent' },
+    { to: '/post', label: 'Sell' },
+    { to: '/property-guide', label: 'Guides' },
+    { to: '/about', label: 'About' },
+]
+
+const Wordmark = ({ className }: { className?: string }) => (
+    <Link to="/" className={cn('group inline-flex items-baseline gap-[2px]', className)}>
+        <span className="font-display text-[1.6rem] leading-none tracking-tight text-linen">
+            City
+        </span>
+        <span className="font-display text-[1.6rem] leading-none tracking-tight italic text-amber transition-colors group-hover:text-amber-deep">
+            Homes
+        </span>
+    </Link>
+)
 
 const Header = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -10,71 +28,115 @@ const Header = () => {
     const isHome = location.pathname === '/'
     const [scrolled, setScrolled] = useState(false)
 
-    // Add scroll listener to toggle background
     React.useEffect(() => {
-        const handleScroll = () => setScrolled(window.scrollY > 20)
+        const handleScroll = () => setScrolled(window.scrollY > 24)
         window.addEventListener('scroll', handleScroll)
         return () => window.removeEventListener('scroll', handleScroll)
     }, [])
 
+    const solid = !isHome || scrolled || isMenuOpen
+
     return (
         <header
             className={cn(
-                'fixed top-0 left-0 right-0 z-50 transition-all duration-300',
-                isHome && !scrolled && !isMenuOpen ? 'bg-transparent py-6' : 'bg-white/80 backdrop-blur-lg border-b border-white/20 py-4 shadow-sm'
+                'fixed top-0 inset-x-0 z-50 transition-all duration-500',
+                solid
+                    ? 'glass-strong border-b border-hairline py-3'
+                    : 'bg-transparent py-5 border-b border-transparent'
             )}
         >
-            <div className="container mx-auto px-4 md:px-6">
-                <div className="flex items-center justify-between">
-                    <Link to="/" className="flex items-center gap-2 group">
-                        <div className="w-8 h-8 bg-gradient-to-tr from-brand-primary to-brand-accent rounded-lg flex items-center justify-center text-white font-bold shadow-lg group-hover:shadow-brand-primary/50 transition-all">
-                            C
-                        </div>
-                        <span className={cn("text-xl font-display font-bold tracking-tight", isHome && !scrolled && !isMenuOpen ? "text-slate-900" : "text-slate-900")}>
-                            CityHomes
-                        </span>
-                    </Link>
+            <div className="mx-auto w-full max-w-7xl px-6 md:px-10">
+                <div className="grid grid-cols-2 md:grid-cols-3 items-center">
+                    {/* Left — wordmark */}
+                    <div className="flex items-center">
+                        <Wordmark />
+                    </div>
 
-                    {/* Desktop Nav */}
-                    <nav className="hidden md:flex items-center gap-8">
-                        <Link to="/listings" className="text-sm font-medium text-slate-600 hover:text-brand-primary transition-colors">Buy</Link>
-                        <Link to="/listings?type=rent" className="text-sm font-medium text-slate-600 hover:text-brand-primary transition-colors">Rent</Link>
-                        <Link to="/post" className="text-sm font-medium text-slate-600 hover:text-brand-primary transition-colors">Sell</Link>
-                        <div className="h-4 w-px bg-slate-200" />
-                        <Button variant="ghost" size="sm" className="gap-2">
-                            <Heart className="w-4 h-4" />
-                            <span className="hidden lg:inline">Saved</span>
-                        </Button>
-                        <Button variant="primary" size="sm" className="gap-2">
-                            <User className="w-4 h-4" />
-                            Sign In
-                        </Button>
+                    {/* Center — nav on a hairline */}
+                    <nav className="hidden md:flex items-center justify-center gap-9">
+                        {NAV_LINKS.map((link) => (
+                            <Link
+                                key={link.label}
+                                to={link.to}
+                                className="text-[13px] font-medium uppercase tracking-[0.14em] text-muted transition-colors hover:text-linen"
+                            >
+                                {link.label}
+                            </Link>
+                        ))}
                     </nav>
 
-                    {/* Mobile Toggle */}
+                    {/* Right — saved + primary pill */}
+                    <div className="hidden md:flex items-center justify-end gap-5">
+                        <Link
+                            to="/profile"
+                            className="inline-flex items-center gap-2 text-[13px] font-medium uppercase tracking-[0.14em] text-muted transition-colors hover:text-linen"
+                        >
+                            <Heart className="h-4 w-4" />
+                            <span className="hidden lg:inline">Saved</span>
+                        </Link>
+                        <Link
+                            to="/login"
+                            className={cn(
+                                'inline-flex items-center justify-center rounded-full transition-all duration-300 active:scale-[0.97]',
+                                buttonVariants['secondary'],
+                                buttonSizes['sm'],
+                                'gap-1.5'
+                            )}
+                        >
+                            Sign in
+                            <ArrowUpRight className="h-4 w-4" />
+                        </Link>
+                    </div>
+
+                    {/* Mobile toggle */}
                     <button
-                        className="md:hidden p-2 text-slate-600"
+                        className="md:hidden justify-self-end p-2 text-linen"
                         onClick={() => setIsMenuOpen(!isMenuOpen)}
+                        aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
                     >
                         {isMenuOpen ? <X /> : <Menu />}
                     </button>
                 </div>
             </div>
 
-            {/* Mobile Menu */}
+            {/* Mobile menu */}
             {isMenuOpen && (
-                <div className="absolute top-full left-0 right-0 bg-white border-b border-slate-100 p-4 md:hidden shadow-xl animate-in slide-in-from-top-5">
-                    <nav className="flex flex-col gap-4">
-                        <Link to="/listings" className="text-lg font-medium text-slate-900">Buy</Link>
-                        <Link to="/listings?type=rent" className="text-lg font-medium text-slate-900">Rent</Link>
-                        <Link to="/post" className="text-lg font-medium text-slate-900">Sell</Link>
-                        <hr className="border-slate-100" />
-                        <Button variant="ghost" className="justify-start gap-2">
-                            <Heart className="w-4 h-4" /> Saved Homes
-                        </Button>
-                        <Button variant="primary" className="justify-center gap-2">
-                            <User className="w-4 h-4" /> Sign In
-                        </Button>
+                <div className="absolute top-full inset-x-0 glass-strong border-b border-hairline p-6 md:hidden">
+                    <nav className="flex flex-col gap-1">
+                        {NAV_LINKS.map((link) => (
+                            <Link
+                                key={link.label}
+                                to={link.to}
+                                onClick={() => setIsMenuOpen(false)}
+                                className="py-3 font-display text-2xl text-linen border-b border-hairline"
+                            >
+                                {link.label}
+                            </Link>
+                        ))}
+                        <div className="mt-5 flex flex-col gap-3">
+                            <Link
+                                to="/profile"
+                                onClick={() => setIsMenuOpen(false)}
+                                className={cn(
+                                    'inline-flex items-center justify-center rounded-full gap-2',
+                                    buttonVariants['outline'],
+                                    buttonSizes['md']
+                                )}
+                            >
+                                <Heart className="h-4 w-4" /> Saved homes
+                            </Link>
+                            <Link
+                                to="/login"
+                                onClick={() => setIsMenuOpen(false)}
+                                className={cn(
+                                    'inline-flex items-center justify-center rounded-full gap-2',
+                                    buttonVariants['primary'],
+                                    buttonSizes['md']
+                                )}
+                            >
+                                Sign in
+                            </Link>
+                        </div>
                     </nav>
                 </div>
             )}
@@ -82,55 +144,86 @@ const Header = () => {
     )
 }
 
+const FOOTER_CITIES = ['Bangalore', 'Mumbai', 'Chennai', 'Hyderabad', 'Pune']
+
 const Footer = () => (
-    <footer className="bg-slate-900 text-slate-400 py-12 border-t border-slate-800">
-        <div className="container mx-auto px-4 md:px-6">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-                <div>
-                    <div className="flex items-center gap-2 mb-4 text-white">
-                        <div className="w-6 h-6 bg-gradient-to-tr from-brand-primary to-brand-accent rounded flex items-center justify-center font-bold text-xs">C</div>
-                        <span className="font-display font-bold">CityHomes</span>
-                    </div>
-                    <p className="text-sm leading-relaxed">
-                        Premium properties in the world's most vibrant cities. Find your dream home with immersive 3D tours.
+    <footer className="relative border-t border-hairline bg-ink">
+        <div className="mx-auto w-full max-w-7xl px-6 md:px-10 py-20">
+            {/* Closing line — the emotional sign-off */}
+            <div className="max-w-2xl">
+                <p className="font-display text-3xl md:text-4xl leading-tight text-linen">
+                    The lights are on.
+                    <span className="italic text-amber"> Come home.</span>
+                </p>
+                <Link
+                    to="/listings"
+                    className="mt-6 inline-flex items-center gap-2 text-sm uppercase tracking-[0.16em] text-muted transition-colors hover:text-amber"
+                >
+                    Start your search
+                    <ArrowUpRight className="h-4 w-4" />
+                </Link>
+            </div>
+
+            <div className="mt-16 grid grid-cols-2 gap-10 md:grid-cols-4">
+                <div className="col-span-2 md:col-span-1">
+                    <Wordmark />
+                    <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">
+                        Homes worth coming home to, across India's most-loved cities.
                     </p>
                 </div>
+
                 <div>
-                    <h4 className="text-white font-medium mb-4">Discover</h4>
-                    <ul className="space-y-2 text-sm">
-                        <li><Link to="/listings" className="hover:text-white transition-colors">New York</Link></li>
-                        <li><Link to="/listings" className="hover:text-white transition-colors">Los Angeles</Link></li>
-                        <li><Link to="/listings" className="hover:text-white transition-colors">London</Link></li>
-                        <li><Link to="/listings" className="hover:text-white transition-colors">Tokyo</Link></li>
+                    <h4 className="text-xs font-medium uppercase tracking-[0.2em] text-faint">Explore</h4>
+                    <ul className="mt-4 space-y-2.5 text-sm">
+                        {FOOTER_CITIES.map((c) => (
+                            <li key={c}>
+                                <Link to={`/listings?city=${c}`} className="text-muted transition-colors hover:text-linen">
+                                    {c}
+                                </Link>
+                            </li>
+                        ))}
                     </ul>
                 </div>
+
                 <div>
-                    <h4 className="text-white font-medium mb-4">Company</h4>
-                    <ul className="space-y-2 text-sm">
-                        <li><Link to="/about" className="hover:text-white transition-colors">About Us</Link></li>
-                        <li><Link to="/careers" className="hover:text-white transition-colors">Careers</Link></li>
-                        <li><Link to="/blog" className="hover:text-white transition-colors">Blog</Link></li>
-                        <li><Link to="/contact" className="hover:text-white transition-colors">Contact</Link></li>
+                    <h4 className="text-xs font-medium uppercase tracking-[0.2em] text-faint">Company</h4>
+                    <ul className="mt-4 space-y-2.5 text-sm">
+                        <li><Link to="/about" className="text-muted transition-colors hover:text-linen">About</Link></li>
+                        <li><Link to="/property-guide" className="text-muted transition-colors hover:text-linen">Property guide</Link></li>
+                        <li><Link to="/contact" className="text-muted transition-colors hover:text-linen">Contact</Link></li>
+                        <li><Link to="/post" className="text-muted transition-colors hover:text-linen">List your home</Link></li>
                     </ul>
                 </div>
-                <div>
-                    <h4 className="text-white font-medium mb-4">Newsletter</h4>
-                    <div className="flex gap-2">
+
+                <div className="col-span-2 md:col-span-1">
+                    <h4 className="text-xs font-medium uppercase tracking-[0.2em] text-faint">Stay in touch</h4>
+                    <p className="mt-4 text-sm text-muted">New homes, quietly delivered.</p>
+                    <form
+                        className="mt-4 flex items-center gap-2"
+                        onSubmit={(e) => e.preventDefault()}
+                    >
                         <input
                             type="email"
-                            placeholder="Enter your email"
-                            className="bg-slate-800 border-none rounded-lg px-4 py-2 text-sm w-full focus:ring-1 focus:ring-brand-primary"
+                            required
+                            placeholder="Email address"
+                            className="h-11 w-full rounded-full border border-hairline bg-white/3 px-4 text-sm text-linen placeholder:text-faint focus:border-amber/60 focus:outline-none"
                         />
-                        <Button size="sm">Subscribe</Button>
-                    </div>
+                        <button
+                            type="submit"
+                            className="h-11 shrink-0 rounded-full bg-amber px-5 text-sm font-semibold text-ink transition-colors hover:bg-amber-deep"
+                        >
+                            Join
+                        </button>
+                    </form>
                 </div>
             </div>
-            <div className="mt-12 pt-8 border-t border-slate-800 text-xs text-center md:text-left flex flex-col md:flex-row justify-between items-center">
-                <p>&copy; 2024 CityHomes Inc. All rights reserved.</p>
-                <div className="flex gap-6 mt-4 md:mt-0">
-                    <Link to="/privacy" className="hover:text-white">Privacy</Link>
-                    <Link to="/terms" className="hover:text-white">Terms</Link>
-                    <Link to="/sitemap" className="hover:text-white">Sitemap</Link>
+
+            <div className="mt-16 flex flex-col gap-4 border-t border-hairline pt-8 text-xs text-faint md:flex-row md:items-center md:justify-between">
+                <p>© {new Date().getFullYear()} CityHomes. Made for finding home.</p>
+                <div className="flex gap-6">
+                    <Link to="/about" className="transition-colors hover:text-muted">Privacy</Link>
+                    <Link to="/about" className="transition-colors hover:text-muted">Terms</Link>
+                    <Link to="/contact" className="transition-colors hover:text-muted">Support</Link>
                 </div>
             </div>
         </div>
@@ -142,11 +235,9 @@ export const Shell = ({ children }: { children: React.ReactNode }) => {
     const isHome = location.pathname === '/'
 
     return (
-        <div className="min-h-screen flex flex-col">
+        <div className="flex min-h-screen flex-col bg-ink">
             <Header />
-            <main className={cn("flex-1", !isHome && "pt-24")}>
-                {children}
-            </main>
+            <main className={cn('flex-1', !isHome && 'pt-24')}>{children}</main>
             <Footer />
         </div>
     )

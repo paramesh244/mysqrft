@@ -12,29 +12,32 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     isLoading?: boolean
 }
 
+export const buttonVariants = {
+    // Warm amber pill — the primary "lights on" action
+    primary: 'bg-amber text-ink font-semibold hover:bg-amber-deep shadow-[0_0_32px_-8px_rgba(242,200,121,0.5)] border border-transparent',
+    // Ivory pill for CTAs sitting over photography (ELYSE "Book a visit")
+    secondary: 'bg-linen text-ink font-semibold hover:bg-white border border-transparent',
+    ghost: 'bg-transparent text-muted hover:text-linen hover:bg-white/5',
+    glass: 'glass text-linen hover:bg-white/10',
+    outline: 'bg-transparent border border-hairline text-linen hover:border-amber/60 hover:text-amber',
+}
+
+export const buttonSizes = {
+    sm: 'h-9 px-4 text-xs tracking-wide',
+    md: 'h-11 px-6 text-sm tracking-wide',
+    lg: 'h-14 px-9 text-[15px] tracking-wide',
+}
+
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     ({ className, variant = 'primary', size = 'md', isLoading, children, ...props }, ref) => {
-        const variants = {
-            primary: 'bg-brand-primary text-white hover:bg-blue-600 shadow-lg shadow-blue-500/30 border border-transparent',
-            secondary: 'bg-brand-secondary text-white hover:bg-indigo-600 shadow-lg shadow-indigo-500/30 border border-transparent',
-            ghost: 'bg-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900',
-            glass: 'bg-white/10 backdrop-blur-md border border-white/20 text-white hover:bg-white/20 shadow-glass',
-            outline: 'bg-transparent border border-slate-200 text-slate-700 hover:border-brand-primary hover:text-brand-primary',
-        }
-
-        const sizes = {
-            sm: 'h-8 px-3 text-xs',
-            md: 'h-10 px-4 text-sm',
-            lg: 'h-12 px-6 text-base',
-        }
 
         return (
             <button
                 ref={ref}
                 className={cn(
-                    'inline-flex items-center justify-center rounded-xl font-medium transition-all duration-200 active:scale-95 disabled:opacity-50 disabled:pointer-events-none',
-                    variants[variant],
-                    sizes[size],
+                    'inline-flex items-center justify-center rounded-full font-medium transition-all duration-300 active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none',
+                    buttonVariants[variant],
+                    buttonSizes[size],
                     className
                 )}
                 disabled={isLoading || props.disabled}

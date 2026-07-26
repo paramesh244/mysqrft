@@ -1,79 +1,177 @@
 @import "tailwindcss";
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..600&family=Inter:wght@300;400;500;600;700&display=swap');
+
+/* ============================================================
+   CityHomes — "Dusk, Coming Home"
+   Editorial luxury. Deep twilight surfaces, warm lamplight glow.
+   ============================================================ */
+
+@theme {
+  /* — Dusk surfaces — */
+  --color-ink: #0E1116;        /* deepest background */
+  --color-surface: #14171C;    /* primary background */
+  --color-raised: #1C212A;     /* cards / panels */
+  --color-hover: #232A34;      /* raised hover */
+  --color-hairline: rgba(231, 226, 216, 0.12);
+
+  /* — Text — */
+  --color-linen: #E7E2D8;      /* primary text */
+  --color-muted: #9AA1AC;      /* secondary text */
+  --color-faint: #626873;      /* tertiary / captions */
+
+  /* — Warm accents ("lights on") — */
+  --color-amber: #F2C879;      /* primary accent / glow */
+  --color-amber-deep: #E8B15C; /* hover / gradients */
+  --color-ember: #C97B54;      /* occasional warm depth */
+
+  /* — Backwards-compatible brand aliases (map onto the new palette) — */
+  --color-brand-primary: #F2C879;
+  --color-brand-secondary: #E8B15C;
+  --color-brand-accent: #F2C879;
+  --color-brand-dark: #0E1116;
+  --color-brand-light: #E7E2D8;
+
+  /* — Type — */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+
+  /* — Shadows (deep, warm-tinted) — */
+  --shadow-soft: 0 10px 40px -12px rgba(0, 0, 0, 0.55);
+  --shadow-deep: 0 32px 64px -24px rgba(0, 0, 0, 0.7);
+  --shadow-glass: 0 8px 32px -8px rgba(0, 0, 0, 0.5);
+  --shadow-glow: 0 0 48px -10px rgba(242, 200, 121, 0.35);
+}
 
 @layer base {
-  body {
-    background-color: #f8fafc;
-    color: #0f172a;
-    font-family: 'Inter', sans-serif;
-    -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
   }
 
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    font-family: 'Space Grotesk', sans-serif;
-    letter-spacing: -0.025em;
+  body {
+    background-color: #0E1116;
+    color: #E7E2D8;
+    font-family: 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Ambient dusk atmosphere — a soft warm glow low on the page, cooler up top */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(70% 50% at 50% -8%, rgba(90, 110, 150, 0.10), transparent 60%),
+      radial-gradient(55% 45% at 85% 108%, rgba(242, 200, 121, 0.055), transparent 62%),
+      radial-gradient(50% 40% at 10% 100%, rgba(201, 123, 84, 0.05), transparent 60%);
+    pointer-events: none;
+    z-index: -2;
+  }
+
+  /* Fine film grain for a tactile, premium surface */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+    opacity: 0.035;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Fraunces', Georgia, serif;
+    color: #E7E2D8;
+    letter-spacing: -0.01em;
+    font-weight: 400;
+  }
+
+  ::selection {
+    background: rgba(242, 200, 121, 0.28);
+    color: #ffffff;
+  }
+
+  /* Consistent focus ring across the app */
+  :focus-visible {
+    outline: 2px solid rgba(242, 200, 121, 0.7);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #626873;
   }
 }
 
 @layer utilities {
+  /* Warm frosted glass on dark surfaces */
   .glass {
-    background-color: rgba(255, 255, 255, 0.7);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.4);
-    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+    background-color: rgba(28, 33, 42, 0.55);
+    backdrop-filter: blur(18px) saturate(130%);
+    -webkit-backdrop-filter: blur(18px) saturate(130%);
+    border: 1px solid rgba(231, 226, 216, 0.10);
   }
 
-  .glass-panel {
-    background-color: rgba(255, 255, 255, 0.4);
-    backdrop-filter: blur(24px);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.08);
+  .glass-strong {
+    background-color: rgba(20, 23, 28, 0.72);
+    backdrop-filter: blur(24px) saturate(140%);
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
+    border: 1px solid rgba(231, 226, 216, 0.12);
   }
 
-  .text-gradient {
-    background-clip: text;
+  /* Hairline border used for editorial framing */
+  .hairline {
+    border: 1px solid rgba(231, 226, 216, 0.12);
+  }
+
+  /* Warm amber halo — the "lights on" glow */
+  .glow-amber {
+    box-shadow: 0 0 48px -10px rgba(242, 200, 121, 0.35);
+  }
+
+  .text-amber-gradient {
+    background: linear-gradient(180deg, #F7DCA0 0%, #E8B15C 100%);
     -webkit-background-clip: text;
+    background-clip: text;
     color: transparent;
-    background-image: linear-gradient(to right, #3b82f6, #8b5cf6);
   }
 
-  .preserve-3d {
-    transform-style: preserve-3d;
-  }
-
-  .perspective-1000 {
-    perspective: 1000px;
-  }
-
-  .backface-hidden {
-    backface-visibility: hidden;
-  }
-
-  .hide-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-
+  .hide-scrollbar::-webkit-scrollbar { display: none; }
   .hide-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
+
+  /* Slow, subtle Ken-Burns pan for hero photography */
+  @keyframes kenburns {
+    0%   { transform: scale(1.06) translate(0, 0); }
+    100% { transform: scale(1.14) translate(-1.5%, -1.5%); }
+  }
+  .animate-kenburns {
+    animation: kenburns 26s ease-out forwards;
+  }
+
+  @keyframes scrollcue {
+    0%, 100% { transform: translateY(0); opacity: 0.35; }
+    50%      { transform: translateY(6px); opacity: 1; }
+  }
+  .animate-scrollcue {
+    animation: scrollcue 2.2s ease-in-out infinite;
+  }
 }
 
-@theme {
-  --color-brand-primary: #3b82f6;
-  --color-brand-secondary: #6366f1;
-  --color-brand-accent: #8b5cf6;
-  --color-brand-dark: #0f172a;
-  --color-brand-light: #f8fafc;
-
-  --shadow-soft: 0 10px 40px -10px rgba(0, 0, 0, 0.08);
-  --shadow-deep: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-  --shadow-glass: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
-  --shadow-neon: 0 0 20px rgba(59, 130, 246, 0.5);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }
