@@ -10,7 +10,7 @@ import { motion } from 'framer-motion'
 import { ChevronDown } from 'lucide-react'
 
 // Adapted for Vite + React Router (no Next.js): next/image -> <img>, 'use client' removed.
-// Themed to the CityHomes "Dusk" palette.
+// Themed to the mysqrft "Dusk" palette.
 
 interface ScrollExpandMediaProps {
     mediaType?: 'video' | 'image'

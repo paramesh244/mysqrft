@@ -14,10 +14,10 @@ const NAV_LINKS = [
 const Wordmark = ({ className }: { className?: string }) => (
     <Link to="/" className={cn('group inline-flex items-baseline gap-[2px]', className)}>
         <span className="font-display text-[1.6rem] leading-none tracking-tight text-linen">
-            City
+            my
         </span>
         <span className="font-display text-[1.6rem] leading-none tracking-tight italic text-amber transition-colors group-hover:text-amber-deep">
-            Homes
+            sqrft
         </span>
     </Link>
 )
@@ -219,7 +219,7 @@ const Footer = () => (
             </div>
 
             <div className="mt-16 flex flex-col gap-4 border-t border-hairline pt-8 text-xs text-faint md:flex-row md:items-center md:justify-between">
-                <p>© {new Date().getFullYear()} CityHomes. Made for finding home.</p>
+                <p>© {new Date().getFullYear()} mysqrft. Made for finding home.</p>
                 <div className="flex gap-6">
                     <Link to="/about" className="transition-colors hover:text-muted">Privacy</Link>
                     <Link to="/about" className="transition-colors hover:text-muted">Terms</Link>

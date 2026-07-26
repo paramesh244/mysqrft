@@ -17,7 +17,7 @@ const contactInfo = [
     {
         icon: Mail,
         title: 'Email',
-        details: ['support@cityhomes.com', 'sales@cityhomes.com'],
+        details: ['support@mysqrft.com', 'sales@mysqrft.com'],
         description: 'We\'ll respond within 24 hours'
     },
     {

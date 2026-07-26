@@ -33,7 +33,7 @@ const Signup = () => {
         <div className="flex min-h-screen items-center justify-center bg-ink px-4 py-16 sm:px-6">
             <div className="mx-auto w-full max-w-md">
                 <div className="mb-8 text-center">
-                    <Eyebrow className="justify-center">Join CityHomes</Eyebrow>
+                    <Eyebrow className="justify-center">Join mysqrft</Eyebrow>
                     <h1 className="mt-4 font-display text-4xl text-linen">
                         Find your <span className="italic text-amber">place.</span>
                     </h1>

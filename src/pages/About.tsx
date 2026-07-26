@@ -94,7 +94,7 @@ const About = () => {
                     </div>
                     <div className="space-y-5 text-base leading-relaxed text-muted">
                         <p>
-                            Founded in 2009, CityHomes began with a simple idea: that finding a home
+                            Founded in 2009, mysqrft began with a simple idea: that finding a home
                             should feel reassuring, not overwhelming. What started as a small team of
                             people who cared has grown into one of India's most-loved property
                             platforms.
@@ -106,7 +106,7 @@ const About = () => {
                             transparency, and a steady commitment to the people we serve.
                         </p>
                         <p>
-                            Today, CityHomes reaches more than 50 cities across India — from listings
+                            Today, mysqrft reaches more than 50 cities across India — from listings
                             to home loans, legal assistance, and property management. We lean on
                             thoughtful technology for accurate valuations, virtual tours, and calm,
                             seamless transactions.
@@ -170,7 +170,7 @@ const About = () => {
             {/* ================= WHY CHOOSE US ================= */}
             <Section spacing="lg">
                 <div className="mb-12 text-center">
-                    <Eyebrow className="justify-center">Why CityHomes</Eyebrow>
+                    <Eyebrow className="justify-center">Why mysqrft</Eyebrow>
                     <h2 className="mt-4 font-display text-4xl leading-tight text-linen md:text-5xl">
                         Reasons people stay with <span className="italic text-amber">us.</span>
                     </h2>
