@@ -2,6 +2,8 @@ import React, { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Heart, Menu, X, ArrowUpRight } from 'lucide-react'
 import { buttonVariants, buttonSizes, cn } from './design-system/Button'
+import { AIDock } from './ai/AIDock'
+import { AINavLink } from './ai/AINavLink'
 
 const NAV_LINKS = [
     { to: '/listings', label: 'Buy' },
@@ -67,6 +69,7 @@ const Header = () => {
 
                     {/* Right — saved + primary pill */}
                     <div className="hidden md:flex items-center justify-end gap-5">
+                        <AINavLink />
                         <Link
                             to="/profile"
                             className="inline-flex items-center gap-2 text-[13px] font-medium uppercase tracking-[0.14em] text-muted transition-colors hover:text-linen"
@@ -103,6 +106,7 @@ const Header = () => {
             {isMenuOpen && (
                 <div className="absolute top-full inset-x-0 glass-strong border-b border-hairline p-6 md:hidden">
                     <nav className="flex flex-col gap-1">
+                        <AINavLink variant="mobile" onNavigate={() => setIsMenuOpen(false)} />
                         {NAV_LINKS.map((link) => (
                             <Link
                                 key={link.label}
@@ -239,6 +243,7 @@ export const Shell = ({ children }: { children: React.ReactNode }) => {
             <Header />
             <main className={cn('flex-1', !isHome && 'pt-24')}>{children}</main>
             <Footer />
+            <AIDock />
         </div>
     )
 }

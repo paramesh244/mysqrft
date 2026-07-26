@@ -3,7 +3,7 @@ import { ArrowUpRight } from 'lucide-react'
 import { ListingCard, type ListingCardData } from '../listings/ListingCard'
 import { Section } from '../design-system/Section'
 import { Eyebrow } from '../design-system/Eyebrow'
-import { Reveal } from '../design-system/Reveal'
+import { Stagger, StaggerItem } from '../design-system/motion'
 
 const NEW_LISTINGS: ListingCardData[] = [
     {
@@ -63,13 +63,20 @@ export const NewlyAdded = () => {
                 </Link>
             </div>
 
-            <div className="grid grid-cols-1 gap-7 md:grid-cols-3">
-                {NEW_LISTINGS.map((listing, i) => (
-                    <Reveal key={listing.id} delay={i * 0.08}>
+            {/* Counter to Featured: cards deal right→left with the opposite tilt,
+                and each isNew badge ticks in with a warm glint (see ListingCard). */}
+            <Stagger
+                className="grid grid-cols-1 gap-7 md:grid-cols-3"
+                stagger={0.1}
+                delayChildren={0.15}
+                direction={-1}
+            >
+                {NEW_LISTINGS.map((listing) => (
+                    <StaggerItem key={listing.id} from="up" tilt={-1.5} className="h-full">
                         <ListingCard listing={listing} />
-                    </Reveal>
+                    </StaggerItem>
                 ))}
-            </div>
+            </Stagger>
         </Section>
     )
 }

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Heart, Bed, Bath, Square, ArrowUpRight } from 'lucide-react'
 import { cn } from '../design-system/Button'
+import { useParallax, EASE_OUT } from '../design-system/motion'
 import type { Listing } from '../../data/mockListings'
 
 // Single source of truth lives in src/data/mockListings.ts.
@@ -23,6 +24,8 @@ interface ListingProps {
 export const ListingCard = ({ listing }: ListingProps) => {
     const [isSaved, setIsSaved] = useState(false)
     const reduce = useReducedMotion()
+    // Photo drifts slower than its frame, so it reads as sitting behind a window.
+    const { ref: frameRef, y: imgY } = useParallax(26)
 
     const handleSave = (e: React.MouseEvent) => {
         e.preventDefault()
@@ -41,23 +44,52 @@ export const ListingCard = ({ listing }: ListingProps) => {
                 className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-hairline bg-raised transition-all duration-500 group-hover:border-amber/30 group-hover:shadow-glow"
             >
                 {/* Image */}
-                <div className="relative aspect-[4/3] overflow-hidden">
-                    <img
-                        src={listing.image}
-                        alt={listing.title}
-                        loading="lazy"
-                        className="h-full w-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-105"
-                    />
+                <div ref={frameRef} className="relative aspect-[4/3] overflow-hidden">
+                    {/* Oversized parallax layer so vertical drift never reveals edges */}
+                    <motion.div style={{ y: imgY }} className="absolute -top-[8%] left-0 h-[116%] w-full">
+                        <img
+                            src={listing.image}
+                            alt={listing.title}
+                            loading="lazy"
+                            className="h-full w-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-105"
+                        />
+                    </motion.div>
                     {/* Cool dusk wash that warms on hover — "the lights come on" */}
                     <div className="absolute inset-0 bg-linear-to-t from-ink/85 via-ink/10 to-transparent" />
                     <div className="absolute inset-0 bg-linear-to-t from-amber/25 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+                    {/* One-time warm bloom as the card lands — lit even before hover */}
+                    <motion.div
+                        aria-hidden
+                        className="pointer-events-none absolute inset-0 bg-linear-to-t from-amber/30 via-transparent to-transparent"
+                        initial={{ opacity: 0 }}
+                        whileInView={{ opacity: [0, 0.7, 0] }}
+                        viewport={{ once: true, margin: '-80px' }}
+                        transition={{ duration: 1.6, times: [0, 0.35, 1], ease: EASE_OUT }}
+                    />
 
                     {/* Badges */}
                     <div className="absolute left-4 top-4 flex gap-2">
                         {listing.isNew && (
-                            <span className="rounded-full bg-amber px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink">
+                            <motion.span
+                                className="rounded-full bg-amber px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink"
+                                initial={{ opacity: 0, scale: 0.8 }}
+                                whileInView={{
+                                    opacity: 1,
+                                    scale: 1,
+                                    boxShadow: [
+                                        '0 0 0 0 rgba(242,200,121,0)',
+                                        '0 0 24px 2px rgba(242,200,121,0.7)',
+                                        '0 0 0 0 rgba(242,200,121,0)',
+                                    ],
+                                }}
+                                viewport={{ once: true, margin: '-80px' }}
+                                transition={{
+                                    default: { duration: 0.5, delay: 0.5, ease: EASE_OUT },
+                                    boxShadow: { duration: 1.5, delay: 0.6, times: [0, 0.5, 1] },
+                                }}
+                            >
                                 New
-                            </span>
+                            </motion.span>
                         )}
                         <span className="glass rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-linen">
                             For {listing.type === 'sale' ? 'sale' : 'rent'}

@@ -36,6 +36,7 @@ export const Reveal = ({
                   opacity: 0,
                   y: from === 'up' ? offset : from === 'down' ? -offset : 0,
                   x: from === 'left' ? offset : from === 'right' ? -offset : 0,
+                  scale: 0.985,
               }
 
     const variants: Variants = {
@@ -44,6 +45,7 @@ export const Reveal = ({
             opacity: 1,
             y: 0,
             x: 0,
+            scale: 1,
             transition: { duration: 0.8, delay, ease: [0.22, 1, 0.36, 1] },
         },
     }

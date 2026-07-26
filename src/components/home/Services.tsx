@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { motion } from 'framer-motion'
 import { Calendar, UserCheck, Calculator, FileText, BookOpen, ArrowUpRight } from 'lucide-react'
+import { EASE_OUT } from '../design-system/motion'
 import { Modal } from '../Modal'
 import { Button } from '../design-system/Button'
 import { Input } from '../design-system/Input'
@@ -120,9 +122,27 @@ export const Services = () => {
                             onClick={() => { setSubmitted(false); setActiveModal(s.title) }}
                             className="group flex h-full w-full flex-col items-start rounded-2xl border border-hairline bg-raised p-6 text-left transition-all duration-300 hover:border-amber/30 hover:-translate-y-1"
                         >
-                            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-amber/12 text-amber transition-transform duration-300 group-hover:scale-110">
-                                <s.icon className="h-5 w-5" />
-                            </div>
+                            {/* Each chip lights up in sequence — "lighting every step" */}
+                            <motion.div
+                                className="flex h-11 w-11 items-center justify-center rounded-full bg-amber/12 text-amber"
+                                initial={{ opacity: 0, scale: 0.6 }}
+                                whileInView={{
+                                    opacity: 1,
+                                    scale: 1,
+                                    boxShadow: [
+                                        '0 0 0 0 rgba(242,200,121,0)',
+                                        '0 0 26px -4px rgba(242,200,121,0.65)',
+                                        '0 0 0 0 rgba(242,200,121,0)',
+                                    ],
+                                }}
+                                viewport={{ once: true, margin: '-80px' }}
+                                transition={{
+                                    default: { duration: 0.5, delay: 0.15 + i * 0.09, ease: EASE_OUT },
+                                    boxShadow: { duration: 1.4, delay: 0.2 + i * 0.09, times: [0, 0.5, 1] },
+                                }}
+                            >
+                                <s.icon className="h-5 w-5 transition-transform duration-300 group-hover:scale-110" />
+                            </motion.div>
                             <h3 className="mt-4 font-display text-lg leading-snug text-linen">{s.title}</h3>
                             <p className="mt-1.5 text-sm text-muted">{s.desc}</p>
                             <ArrowUpRight className="mt-4 h-4 w-4 text-faint transition-colors group-hover:text-amber" />

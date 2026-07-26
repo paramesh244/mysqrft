@@ -65,6 +65,18 @@ const ScrollExpandMedia = ({
         return () => window.removeEventListener('resetSection', reset)
     }, [])
 
+    // Allow the rest of the app (e.g. the navbar "AI" link) to skip the hero
+    // reveal and release the scroll lock so it can jump to a lower section.
+    useEffect(() => {
+        const expand = () => {
+            setScrollProgress(1)
+            setShowContent(true)
+            setMediaFullyExpanded(true)
+        }
+        window.addEventListener('expandHero', expand)
+        return () => window.removeEventListener('expandHero', expand)
+    }, [])
+
     useEffect(() => {
         const handleWheel = (e: WheelEvent) => {
             if (mediaFullyExpanded && e.deltaY < 0 && window.scrollY <= 5) {
